@@ -12,7 +12,8 @@ public class LogReader {
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
             String line;
             while ((line = reader.readLine()) != null) {
-                System.out.println(line);
+                LogEntry entry = LogParser.parse(line);
+                System.out.println(entry);
             }
         } catch (IOException e) {
             System.out.println("Error reading log file: " + e.getMessage());
