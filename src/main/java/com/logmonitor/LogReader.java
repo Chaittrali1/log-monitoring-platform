@@ -25,5 +25,6 @@ public class LogReader {
         }
 
         IncidentDetector.detect(entries);
+        DatabaseManager.saveEntries(entries);
     }
 }
