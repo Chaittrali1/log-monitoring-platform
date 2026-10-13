@@ -8,14 +8,10 @@ import java.util.List;
 
 public class DatabaseManager {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/log_monitor_db";
-    private static final String USER = "root";
-    private static final String PASSWORD = "my.SQL@455";
-
     public static void saveEntries(List<LogEntry> entries) {
         String sql = "INSERT INTO log_entries (log_date, log_time, severity, message) VALUES (?, ?, ?, ?)";
 
-        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+        try (Connection conn = DriverManager.getConnection(DbConfig.URL, DbConfig.USER, DbConfig.PASSWORD);
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             for (LogEntry entry : entries) {

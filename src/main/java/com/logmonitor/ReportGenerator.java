@@ -15,7 +15,7 @@ public class ReportGenerator {
     public static void printSeverityReport() {
         String sql = "SELECT severity, COUNT(*) AS total FROM log_entries GROUP BY severity";
 
-        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+        try (Connection conn = DriverManager.getConnection(DbConfig.URL, DbConfig.USER, DbConfig.PASSWORD);
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
 
