@@ -9,6 +9,7 @@ import java.util.List;
 public class LogReader {
 
     public static void main(String[] args) {
+        DbConfig.validate();
         String filePath = "logs/sample.log";
         List<LogEntry> entries = new ArrayList<>();
 
