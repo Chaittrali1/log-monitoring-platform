@@ -5,5 +5,7 @@ CREATE TABLE IF NOT EXISTS log_entries (
     log_date VARCHAR(20),
     log_time VARCHAR(20),
     severity VARCHAR(20),
-    message TEXT
+    message TEXT,
+    entry_hash CHAR(64) NOT NULL,
+    UNIQUE KEY uq_entry_hash (entry_hash)
 );
