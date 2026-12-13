@@ -8,10 +8,6 @@ import java.sql.SQLException;
 
 public class ReportGenerator {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/log_monitor_db";
-    private static final String USER = "root";
-    private static final String PASSWORD = "my.SQL@455";
-
     public static void printSeverityReport() {
         String sql = "SELECT severity, COUNT(*) AS total FROM log_entries GROUP BY severity";
 
@@ -30,5 +26,27 @@ public class ReportGenerator {
         } catch (SQLException e) {
             System.out.println("Database error while generating report: " + e.getMessage());
         }
+    }    public static void printSloReport() {
+        String sql = "SELECT COUNT(*) AS total, "
+                + "SUM(CASE WHEN severity = 'ERROR' THEN 1 ELSE 0 END) AS errors FROM log_entries";
+
+        try (Connection conn = DriverManager.getConnection(DbConfig.URL, DbConfig.USER, DbConfig.PASSWORD);
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            if (rs.next()) {
+                int total = rs.getInt("total");
+                int errors = rs.getInt("errors");
+                double sli = total == 0 ? 100.0 : 100.0 * (total - errors) / total;
+                double target = 95.0;
+                System.out.printf("%n--- SLI / SLO ---%n");
+                System.out.printf("SLI (share of non-ERROR log lines): %.2f%%  |  SLO target: %.0f%%  ->  %s%n",
+                        sli, target, sli >= target ? "MET" : "BREACHED");
+            }
+        } catch (SQLException e) {
+            System.out.println("Database error while generating SLO report: " + e.getMessage());
+        }
     }
-}
+       
+        }
+    

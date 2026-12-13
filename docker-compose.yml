@@ -1,11 +1,12 @@
 services:
   mysql:
     image: mysql:8.0
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: log_monitor_db
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -16,8 +17,10 @@ services:
       retries: 20
       start_period: 20s
 
-  app:
+  monitor:
     build: .
+    restart: unless-stopped
+    command: ["java", "-cp", "out:lib/*", "com.logmonitor.LogTailer", "logs/app.log"]
     depends_on:
       mysql:
         condition: service_healthy
@@ -26,7 +29,26 @@ services:
       DB_USER: root
       DB_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - ./logs:/app/logs:ro
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD-SHELL", "find /tmp/monitor.heartbeat -mmin -1 | grep -q ."]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  app:
+    build: .
+    profiles: ["tools"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/log_monitor_db
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./logs:/app/logs
 
 volumes:
   mysql_data:

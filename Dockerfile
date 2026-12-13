@@ -5,8 +5,6 @@ WORKDIR /app
 COPY lib/ lib/
 COPY src/ src/
 
-RUN mkdir out && javac -d out -sourcepath src/main/java -cp "lib/*" \
-    src/main/java/com/logmonitor/LogReader.java \
-    src/main/java/com/logmonitor/App.java
+RUN mkdir out && javac -d out -cp "lib/*" $(find src/main -name "*.java")
 
 CMD ["java", "-cp", "out:lib/*", "com.logmonitor.LogReader"]
